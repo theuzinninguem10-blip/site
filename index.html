@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<title>Índice de Conselhos</title>
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+body {
+  font-family: 'Georgia', serif;
+  background: linear-gradient(135deg, #f3e5d5 0%, #d6b38b 100%);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+.container {
+  width: 100%;
+  max-width: 700px;
+  background: #fff7ef;
+  border-radius: 24px;
+  box-shadow: 0 25px 60px rgba(0,0,0,0.18);
+  overflow: hidden;
+}
+.header {
+  background: #b87d4c;
+  color: #fff7ef;
+  text-align: center;
+  padding: 28px 24px;
+}
+.header h1 {
+  font-size: 32px;
+  margin-bottom: 8px;
+}
+.header p {
+  font-size: 15px;
+  opacity: 0.9;
+}
+.main {
+  padding: 28px 24px;
+}
+.titulo-secao {
+  margin-bottom: 16px;
+  color: #5f3a19;
+  font-size: 18px;
+}
+.lista {
+  list-style: none;
+  counter-reset: item;
+}
+.lista li {
+  margin-bottom: 12px;
+}
+.lista button {
+  width: 100%;
+  text-align: left;
+  background: #fff2e6;
+  border: 1px solid #e2c3a0;
+  border-radius: 12px;
+  padding: 14px 16px;
+  cursor: pointer;
+  transition: transform 0.2s, background 0.2s;
+  font-size: 16px;
+  color: #3f2a1b;
+  display: flex;
+  align-items: center;
+}
+.lista button:hover {
+  transform: translateX(4px);
+  background: #f8e1cc;
+}
+.lista button::before {
+  counter-increment: item;
+  content: counter(item, decimal-leading-zero) ". ";
+  margin-right: 12px;
+  font-weight: bold;
+  color: #b25c1e;
+}
+.popup {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0,0,0,0.35);
+  display: none;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+.popup.show {
+  display: flex;
+}
+.popup-conteudo {
+  background: #fff8ef;
+  border-radius: 20px;
+  max-width: 640px;
+  width: 100%;
+  padding: 28px;
+  box-shadow: 0 18px 50px rgba(0,0,0,0.2);
+  position: relative;
+}
+.popup-conteudo strong {
+  display: block;
+  font-size: 22px;
+  color: #6a3f1f;
+  margin-bottom: 16px;
+}
+.popup-conteudo p {
+  font-size: 16px;
+  line-height: 1.8;
+  color: #4b3221;
+}
+.botao-fechar {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  background: #b25c1e;
+  color: #fff7ef;
+  border: none;
+  padding: 10px 16px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.botao-fechar:hover {
+  background: #8d4715;
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>Índice de Conselhos</h1>
+    <p>Clique no número para ver o conselho completo.</p>
+  </div>
+  <div class="main">
+    <p class="titulo-secao">Escolha um item:</p>
+    <ul class="lista" id="lista"></ul>
+  </div>
+</div>
+
+<div class="popup" id="popup">
+  <div class="popup-conteudo" id="popup-conteudo">
+    <button class="botao-fechar" onclick="fechar()">Fechar</button>
+    <div id="popup-texto"></div>
+  </div>
+</div>
+
+<script>
+const lista = document.getElementById("lista");
+const popup = document.getElementById("popup");
+const popupTexto = document.getElementById("popup-texto");
+
+const conselhos = [
+  {titulo:"Quando estiver com saudades de mim", texto:"Eu sei que a saudade bate forte às vezes. Eu também sinto. Em coisas pequenas, em momentos aleatórios. Mas quero que você lembre que, mesmo longe, você continua sendo a melhor parte dos meus dias."},
+  {titulo:"Quando estiver triste", texto:"Se hoje estiver difícil, não tenta esconder de mim nem de você mesma. Eu só queria poder te abraçar agora e te lembrar que tudo vai ficar bem. Você não precisa ser forte o tempo todo."},
+  {titulo:"Quando quiser desistir", texto:"Amor, você já passou por tanta coisa… não é agora que você vai parar. Eu acredito em você mesmo nos dias em que você não acredita em si."},
+  {titulo:"Quando estiver com medo", texto:"Se o medo aparecer, vai devagar… mas não para. Eu estaria segurando sua mão agora se pudesse, te lembrando que você não precisa enfrentar nada sozinha."},
+  {titulo:"Quando estiver feliz", texto:"Nada me deixa mais feliz do que saber que você está bem. Aproveita esse momento sem medo… você merece tudo isso."},
+  {titulo:"Quando se sentir insegura", texto:"Você é incrível, mesmo quando não percebe. E eu não digo isso da boca pra fora… eu vejo isso em você todos os dias."},
+  {titulo:"Quando precisar de carinho", texto:"Fecha os olhos por um segundo e imagina eu te abraçando. Porque é exatamente isso que eu faria se estivesse aí agora."},
+  {titulo:"Quando estiver sozinha", texto:"Você nunca está completamente sozinha. Tem um pedaço de mim que sempre vai estar com você."},
+  {titulo:"Quando duvidar de si mesma", texto:"Se você pudesse se ver como eu te vejo… você nunca mais duvidaria do seu valor."},
+  {titulo:"Quando sentir minha falta", texto:"Eu também sinto sua falta. Mais do que consigo explicar. Mas a gente ainda existe nos detalhes, nas memórias, em tudo que vivemos."},
+  {titulo:"Quando estiver cansada", texto:"Você não precisa dar conta de tudo hoje. Descansa, respira… amanhã a gente tenta de novo."},
+  {titulo:"Quando estiver confusa", texto:"Nem tudo precisa fazer sentido agora. Você vai entender, no seu tempo."},
+  {titulo:"Quando se sentir insuficiente", texto:"Você nunca foi pouco. Você sempre foi muito… às vezes só esquece disso."},
+  {titulo:"Quando algo te machucar", texto:"Nem toda dor vem pra te destruir… algumas vêm pra te fortalecer. E eu sei que você é forte."},
+  {titulo:"Quando precisar de apoio", texto:"Mesmo quando eu não estiver por perto, eu estou torcendo por você, sempre."},
+  {titulo:"Quando estiver ansiosa", texto:"Respira… nada precisa ser resolvido agora. Um passo de cada vez."},
+  {titulo:"Quando quiser chorar", texto:"Pode chorar. Você não precisa segurar tudo. Eu estaria limpando suas lágrimas agora se pudesse."},
+  {titulo:"Quando estiver sensível", texto:"Sentir muito não é fraqueza. É o que te faz ser quem você é."},
+  {titulo:"Quando não se sentir escolhida", texto:"Eu escolho você. Todos os dias."},
+  {titulo:"Quando quiser desistir de tudo", texto:"Só não desiste de você… porque você merece muito mais do que esse momento."},
+  {titulo:"Quando precisar de coragem", texto:"Coragem não é não sentir medo… é continuar mesmo com ele. E você faz isso melhor do que imagina."},
+  {titulo:"Quando estiver distante", texto:"Mesmo quando tudo parece distante… você ainda é a pessoa mais próxima do meu coração."},
+  {titulo:"Quando quiser se sentir amada", texto:"Você é amada. De um jeito calmo, verdadeiro e real."},
+  {titulo:"Quando sentir medo do futuro", texto:"A gente não precisa ter tudo resolvido agora. O importante é continuar."},
+  {titulo:"Quando precisar de conforto", texto:"Queria estar aí agora só pra te dizer que vai ficar tudo bem."},
+  {titulo:"Quando não tiver respostas", texto:"Nem tudo precisa ser entendido agora. Às vezes só precisa ser vivido."},
+  {titulo:"Quando estiver desanimada", texto:"Você pode ir devagar… só não para."},
+  {titulo:"Quando sentir solidão", texto:"A solidão às vezes engana… porque você nunca está realmente sozinha."},
+  {titulo:"Quando quiser se reencontrar", texto:"Volta pra você. É sempre lá que tudo começa de novo."},
+  {titulo:"Quando tudo parecer difícil", texto:"Você já enfrentou dias piores… e venceu todos eles."},
+  {titulo:"Quando precisar de leveza", texto:"Nem tudo precisa ser pesado. Você pode respirar."},
+  {titulo:"Quando estiver sem energia", texto:"Você merece descansar sem culpa."},
+  {titulo:"Quando quiser paz", texto:"A paz começa dentro de você… e você sabe encontrar."},
+  {titulo:"Quando precisar de atenção", texto:"Você merece ser ouvida, vista e sentida."},
+  {titulo:"Quando estiver confiante", texto:"Eu amo ver você assim. Continua acreditando em você."},
+  {titulo:"Quando sentir medo de perder", texto:"O que é verdadeiro não se perde tão fácil."},
+  {titulo:"Quando quiser sentir minha presença", texto:"Eu estou em cada detalhe que a gente já viveu."},
+  {titulo:"Quando precisar se acalmar", texto:"Respira… eu tô aqui com você, mesmo que em silêncio."},
+  {titulo:"Quando quiser se sentir protegida", texto:"Eu sempre vou querer te proteger, mesmo de longe."},
+  {titulo:"Quando estiver sem esperança", texto:"A esperança não some… só fica quieta às vezes."},
+  {titulo:"Quando precisar de segurança", texto:"Você está fazendo o melhor que pode."},
+  {titulo:"Quando estiver em dúvida sobre tudo", texto:"Você não precisa decidir tudo agora."},
+  {titulo:"Quando quiser um motivo para continuar", texto:"Você ainda tem muita coisa linda pra viver."},
+  {titulo:"Quando estiver fragilizada", texto:"Você não precisa ser forte o tempo todo."},
+  {titulo:"Quando quiser ouvir algo bom", texto:"Você é incrível… mesmo quando não acredita nisso."},
+  {titulo:"Quando precisar de um sinal", texto:"Talvez isso aqui seja exatamente o que você precisava agora."},
+  {titulo:"Quando quiser confiar novamente", texto:"Você ainda pode confiar… no seu tempo."},
+  {titulo:"Quando estiver emocional", texto:"Sentir muito é parte de ser você."},
+  {titulo:"Quando precisar de um lembrete", texto:"Você já superou tanta coisa… não esquece disso."},
+  {titulo:"Quando quiser lembrar quem você é", texto:"Você é alguém forte, mesmo quando não percebe."},
+  {titulo:"Quando estiver em silêncio", texto:"O silêncio também cuida da gente."},
+  {titulo:"Quando precisar de luz", texto:"Mesmo nos dias escuros, você ainda brilha."},
+  {titulo:"Quando quiser conforto", texto:"Eu queria estar aí… mas espero que isso te abrace por mim."},
+  {titulo:"Quando estiver triste sem motivo", texto:"Nem toda tristeza precisa de explicação."},
+  {titulo:"Quando quiser sentir conexão", texto:"A gente ainda está conectado, de alguma forma."},
+  {titulo:"Quando precisar de mim", texto:"Eu posso não estar aí agora… mas eu nunca deixei de estar com você."},
+  {titulo:"Quando tudo estiver bem", texto:"Aproveita. Você merece momentos assim."},
+  {titulo:"Quando quiser apenas ler algo bonito", texto:"Você chegou até aqui… e isso já é incrível."}
+];
+
+conselhos.forEach((item) => {
+  const li = document.createElement('li');
+  const button = document.createElement('button');
+  button.textContent = item.titulo;
+  button.onclick = () => {
+    popupTexto.innerHTML = `<strong>${item.titulo}</strong><p>${item.texto}</p>`;
+    popup.classList.add('show');
+  };
+  li.appendChild(button);
+  lista.appendChild(li);
+});
+
+function fechar() {
+  popup.classList.remove('show');
+}
+</script>
+<audio autoplay loop>
+  <source src="musica.mp3" type="audio/mpeg">
+</audio>
+</body>
+</html>
